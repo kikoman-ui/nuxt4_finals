@@ -11,10 +11,10 @@
         <v-card>
             <v-data-table :items="categories" :headers="headers">
 
-                <!-- ACTION BUTTONS -->
+                <!-- Action Button -->
                 <template v-slot:['item.actions']="{ item }">
 
-                    <!-- ⭐ EDIT BUTTON -->
+                    <!-- EDIT BUTTON -->
                     <v-btn
                         icon="mdi-pencil"
                         color="blue"
@@ -57,7 +57,7 @@
             </v-card>
         </v-dialog>
 
-        <!-- ⭐ EDIT CATEGORY DIALOG -->
+        <!--EDIT CATEGORY DIALOG -->
         <v-dialog v-model="editDialog" width="400" height="250">
             <v-card>
                 <v-toolbar color="blue">
@@ -75,6 +75,7 @@
             </v-card>
         </v-dialog>
 
+        <!-- snackbar -->
         <v-snackbar v-model="snackbar" :color="snackbarColor">
             {{ snackbarText }}
         </v-snackbar>
@@ -98,17 +99,13 @@ const snackbar = ref(false)
 const snackbarColor = ref('')
 const snackbarText = ref('')
 
-/* ---------------------------------------------------
-                    GET CATEGORIES
---------------------------------------------------- */
+// GET Category
 const getCategories = async () => {
     const res = await $fetch('http://localhost:1337/api/categories')
     categories.value = res.data
 }
 
-/* ---------------------------------------------------
-                    DELETE CATEGORY
---------------------------------------------------- */
+// DELETE Category
 const deleteCategories = async (item) => {
     try {
         await $fetch(`http://localhost:1337/api/categories/${item.documentId}`, {
@@ -125,9 +122,7 @@ const deleteCategories = async (item) => {
     }
 }
 
-/* ---------------------------------------------------
-                    CREATE CATEGORY
---------------------------------------------------- */
+// CREATE Category
 const createCategories = async () => {
     try {
         const payload = {
@@ -153,9 +148,7 @@ const createCategories = async () => {
     }
 }
 
-/* ---------------------------------------------------
-                    EDIT CATEGORY (OPEN)
---------------------------------------------------- */
+// EDIT Category
 const editDialog = ref(false)
 const editId = ref(null)
 const editName = ref('')
@@ -166,9 +159,7 @@ const openEdit = (item) => {
     editDialog.value = true
 }
 
-/* ---------------------------------------------------
-                    UPDATE CATEGORY
---------------------------------------------------- */
+// UPDATE Category
 const updateCategory = async () => {
     try {
         const payload = {
