@@ -11,7 +11,7 @@
             <v-card class="pa-8 rounded-lg elevation-12 login-card">
               <div class="text-center mb-6">
                 <v-avatar size="72">
-                  <v-img src="/hospital_logo.webp"
+                  <v-img src="/rprmh_logo.png"
                   ></v-img>
                 </v-avatar>
                 <h2 class="text-h5 mt-3 font-weight-bold">Welcome Back</h2>

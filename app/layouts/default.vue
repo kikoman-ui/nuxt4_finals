@@ -32,7 +32,7 @@
         <v-app-bar-nav-icon @click.stop="drawer = !drawer"></v-app-bar-nav-icon>
       </template>
 
-      <v-app-bar-title>HOSPITAL SUPPLIES INVENTORY SYSTEM</v-app-bar-title>
+      <v-app-bar-title>RICARDO P. RODRIGUEZ MEMORIAL HOSPITAL - INVENTORY SYSTEM</v-app-bar-title>
       
       <v-spacer></v-spacer>
 
