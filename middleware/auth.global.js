@@ -1,17 +1,13 @@
 export default defineNuxtRouteMiddleware((to, from) => {
-  // pages that do NOT require login
-  const publicPages = ['/', '/login'];
+  const token = useState("token");
 
-  // allow access to login page
-  if (publicPages.includes(to.path)) {
-    return;
+  // if no token → redirect to login
+  if (!token.value && to.path !== "/login") {
+    return navigateTo("/login");
   }
 
-  // read token
-  const token = localStorage.getItem('token');
-
-  // if NOT logged in → redirect to login
-  if (!token) {
-    return navigateTo('/login');
+  // if has token AND user goes to /login → redirect to dashboard
+  if (token.value && to.path === "/login") {
+    return navigateTo("/");
   }
 });
