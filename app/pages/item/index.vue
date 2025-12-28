@@ -21,6 +21,11 @@
                     {{ item.quantity }} {{ item.unit }}
                 </template>
 
+                <!-- Format Unit Price -->
+                <template v-slot:item.unit_price="{ item }">
+                    {{ formatCurrency(item.unit_price) }}
+                </template>
+
                 <!-- Action Buttons -->
                 <template v-slot:['item.actions']="{ item }">
 
@@ -80,6 +85,7 @@
                                     label="Quantity"
                                     type="number"
                                     v-model.number="newItem.quantity"
+                                    min="0"
                                 ></v-text-field>
                             </v-col>
                             <v-col cols="6">
@@ -91,12 +97,25 @@
                             </v-col>
                         </v-row>
 
-                        <v-text-field
-                            class="mb-3"
-                            label="Purchase Date"
-                            type="date"
-                            v-model="newItem.purchase_date"
-                        ></v-text-field>
+                        <v-row>
+                            <v-col cols="6">
+                                <v-text-field
+                                    label="Unit Price (₱)"
+                                    type="number"
+                                    v-model.number="newItem.unit_price"
+                                    min="0"
+                                    step="0.01"
+                                    prefix="₱"
+                                ></v-text-field>
+                            </v-col>
+                            <v-col cols="6">
+                                <v-text-field
+                                    label="Purchase Date"
+                                    type="date"
+                                    v-model="newItem.purchase_date"
+                                ></v-text-field>
+                            </v-col>
+                        </v-row>
 
                         <v-select
                             class="mb-3"
@@ -157,6 +176,7 @@
                                 label="Quantity"
                                 type="number"
                                 v-model.number="editItem.quantity"
+                                min="0"
                             ></v-text-field>
                         </v-col>
                         <v-col cols="6">
@@ -167,12 +187,25 @@
                         </v-col>
                     </v-row>
 
-                    <v-text-field
-                        class="mb-3"
-                        label="Purchase Date"
-                        type="date"
-                        v-model="editItem.purchase_date"
-                    ></v-text-field>
+                    <v-row>
+                        <v-col cols="6">
+                            <v-text-field
+                                label="Unit Price (₱)"
+                                type="number"
+                                v-model.number="editItem.unit_price"
+                                min="0"
+                                step="0.01"
+                                prefix="₱"
+                            ></v-text-field>
+                        </v-col>
+                        <v-col cols="6">
+                            <v-text-field
+                                label="Purchase Date"
+                                type="date"
+                                v-model="editItem.purchase_date"
+                            ></v-text-field>
+                        </v-col>
+                    </v-row>
 
                     <v-select
                         class="mb-3"
@@ -212,12 +245,14 @@ const suppliers = ref([])
 const categories = ref([])
 const loading = ref(false)
 
-// Remove item_status from headers
+// Updated headers to include unit_price
 const headers = [
     { title: 'Name', key: 'name' },
     { title: 'Description', key: 'description' },
     { title: 'Serial Number', key: 'serial_number' },
     { title: 'Quantity', key: 'quantity' },
+    { title: 'Unit', key: 'unit' },
+    { title: 'Unit Price', key: 'unit_price' },
     { title: 'Purchase Date', key: 'purchase_date' },
     { title: 'Supplier', key: 'supplier.name' },
     { title: 'Category', key: 'category.name' },
@@ -228,19 +263,20 @@ const createItemDialog = ref(false)
 const createItemForm = ref(null)
 const editDialog = ref(false)
 
-// Remove item_status from newItem
+// Added unit_price to newItem
 const newItem = ref({
     name: '',
     description: '',
     serial_number: '',
     quantity: 0,
     unit: '',
+    unit_price: 0,
     purchase_date: '',
     supplier: null,
     category: null
 })
 
-// Remove item_status from editItem
+// Added unit_price to editItem
 const editItem = ref({
     id: null,
     name: '',
@@ -248,6 +284,7 @@ const editItem = ref({
     serial_number: '',
     quantity: 0,
     unit: '',
+    unit_price: 0,
     purchase_date: '',
     supplier: null,
     category: null
@@ -257,7 +294,7 @@ const snackbar = ref(false)
 const snackbarColor = ref('')
 const snackbarText = ref('')
 
-// GET Items with relations
+// GET Items with relations including unit_price
 const getItems = async () => {
     try {
         const res = await $fetch('http://localhost:1337/api/items', {
@@ -266,8 +303,10 @@ const getItems = async () => {
             }
         })
         items.value = res.data
+        console.log('Items loaded:', items.value)
     } catch (err) {
         console.error('Error fetching items:', err)
+        showSnackbar('error', 'Failed to load items')
     }
 }
 
@@ -278,6 +317,7 @@ const getSuppliers = async () => {
         suppliers.value = res.data
     } catch (err) {
         console.error('Error fetching suppliers:', err)
+        showSnackbar('error', 'Failed to load suppliers')
     }
 }
 
@@ -288,10 +328,11 @@ const getCategories = async () => {
         categories.value = res.data
     } catch (err) {
         console.error('Error fetching categories:', err)
+        showSnackbar('error', 'Failed to load categories')
     }
 }
 
-// CREATE Item - without item_status
+// CREATE Item - with unit_price
 const createItem = async () => {
     loading.value = true
     try {
@@ -303,14 +344,14 @@ const createItem = async () => {
                 serial_number: newItem.value.serial_number,
                 quantity: Number(newItem.value.quantity),
                 unit: newItem.value.unit,
+                unit_price: parseFloat(newItem.value.unit_price) || 0,
                 purchase_date: newItem.value.purchase_date,
-                // For relations, try different formats
                 supplier: newItem.value.supplier,
                 category: newItem.value.category
             }
         }
 
-        console.log('Sending payload:', JSON.stringify(payload, null, 2))
+        console.log('Creating item with payload:', JSON.stringify(payload, null, 2))
 
         const response = await $fetch("http://localhost:1337/api/items", {
             method: "POST",
@@ -320,9 +361,7 @@ const createItem = async () => {
             body: payload,
         });
 
-        snackbarColor.value = "green"
-        snackbarText.value = "Item created successfully!"
-        snackbar.value = true
+        showSnackbar('success', 'Item created successfully!')
 
         // Reset form
         newItem.value = {
@@ -331,6 +370,7 @@ const createItem = async () => {
             serial_number: '',
             quantity: 0,
             unit: '',
+            unit_price: 0,
             purchase_date: '',
             supplier: null,
             category: null
@@ -340,16 +380,16 @@ const createItem = async () => {
         getItems()
         
     } catch (err) {
-        snackbarColor.value = "error"
-        snackbarText.value = "Failed to create item!"
-        snackbar.value = true
         console.error('Error creating item:', err)
         
-        // Log the error details
-        if (err.data) {
-            console.error('Error details:', err.data)
-            snackbarText.value = `Failed: ${err.data?.error?.message || err.message}`
+        let errorMessage = 'Failed to create item!'
+        if (err.data?.error?.message) {
+            errorMessage = err.data.error.message
+        } else if (err.message) {
+            errorMessage = err.message
         }
+        
+        showSnackbar('error', errorMessage)
     } finally {
         loading.value = false
     }
@@ -357,21 +397,20 @@ const createItem = async () => {
 
 // DELETE Item
 const deleteItem = async (item) => {
+    if (!confirm('Are you sure you want to delete this item? This action cannot be undone.')) {
+        return
+    }
+    
     try {
         await $fetch(`http://localhost:1337/api/items/${item.documentId}`, {
             method: "DELETE",
         });
 
-        snackbarColor.value = "green"
-        snackbarText.value = "Item deleted successfully!"
-        snackbar.value = true
-
+        showSnackbar('success', 'Item deleted successfully!')
         getItems()
     } catch (err) {
-        snackbarColor.value = "error"
-        snackbarText.value = "Failed to delete item!"
-        snackbar.value = true
         console.error('Error deleting item:', err)
+        showSnackbar('error', 'Failed to delete item!')
     }
 }
 
@@ -384,6 +423,7 @@ const openEdit = (item) => {
         serial_number: item.serial_number,
         quantity: item.quantity,
         unit: item.unit,
+        unit_price: item.unit_price || 0,
         purchase_date: item.purchase_date,
         supplier: item.supplier?.id,
         category: item.category?.id
@@ -391,7 +431,7 @@ const openEdit = (item) => {
     editDialog.value = true
 }
 
-// UPDATE Item - without item_status
+// UPDATE Item - with unit_price
 const updateItem = async () => {
     loading.value = true
     try {
@@ -402,14 +442,14 @@ const updateItem = async () => {
                 serial_number: editItem.value.serial_number,
                 quantity: Number(editItem.value.quantity),
                 unit: editItem.value.unit,
+                unit_price: parseFloat(editItem.value.unit_price) || 0,
                 purchase_date: editItem.value.purchase_date,
-                // Send relation IDs directly
                 supplier: editItem.value.supplier,
                 category: editItem.value.category
             }
         }
 
-        console.log('Sending update payload:', JSON.stringify(payload, null, 2))
+        console.log('Updating item with payload:', JSON.stringify(payload, null, 2))
 
         await $fetch(`http://localhost:1337/api/items/${editItem.value.id}`, {
             method: "PUT",
@@ -419,22 +459,22 @@ const updateItem = async () => {
             body: payload,
         })
 
-        snackbarColor.value = "green"
-        snackbarText.value = "Item updated successfully!"
-        snackbar.value = true
+        showSnackbar('success', 'Item updated successfully!')
 
         editDialog.value = false
         getItems()
 
     } catch (err) {
-        snackbarColor.value = "error"
-        snackbarText.value = "Failed to update item!"
-        snackbar.value = true
         console.error('Error updating item:', err)
-        if (err.data) {
-            console.error('Error details:', err.data)
-            snackbarText.value = `Failed: ${err.data?.error?.message || err.message}`
+        
+        let errorMessage = 'Failed to update item!'
+        if (err.data?.error?.message) {
+            errorMessage = err.data.error.message
+        } else if (err.message) {
+            errorMessage = err.message
         }
+        
+        showSnackbar('error', errorMessage)
     } finally {
         loading.value = false
     }
@@ -447,6 +487,24 @@ const formatDate = (dateString) => {
     return date.toLocaleDateString()
 }
 
+// Helper function for currency formatting
+const formatCurrency = (amount) => {
+    if (!amount && amount !== 0) return '₱0.00'
+    return new Intl.NumberFormat('en-PH', {
+        style: 'currency',
+        currency: 'PHP',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(amount)
+}
+
+// Helper function for snackbar
+const showSnackbar = (color, text) => {
+    snackbarColor.value = color
+    snackbarText.value = text
+    snackbar.value = true
+}
+
 onMounted(() => {
     getItems()
     getSuppliers()
@@ -455,5 +513,50 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* Add some styling for better visual hierarchy */
+h1 {
+    font-weight: bold;
+    margin-bottom: 20px;
+    color: #2c3e50;
+}
 
+.v-data-table {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.v-btn {
+    text-transform: none;
+    font-weight: 500;
+}
+
+.text-red {
+    color: #f44336;
+}
+
+.text-green {
+    color: #4caf50;
+}
+
+/* Style for the price column */
+:deep(.v-data-table .v-data-table__td:has(+ .v-data-table__td[data-column-key="unit_price"])) {
+    font-weight: 500;
+}
+
+:deep(.v-data-table .v-data-table__td[data-column-key="unit_price"]) {
+    font-weight: bold;
+    color: #2e7d32;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .v-dialog {
+        width: 95% !important;
+        margin: 10px;
+    }
+    
+    .v-card {
+        margin: 10px;
+    }
+}
 </style>

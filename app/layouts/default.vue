@@ -18,6 +18,7 @@
   <v-list-item prepend-icon="mdi-cube" title="Items" to="/item"></v-list-item>
   <v-list-item prepend-icon="mdi-account-tie" title="Employees" to="/employee"></v-list-item>
   <v-list-item prepend-icon="mdi-cash-register" title="Transactions" to="/transactions"></v-list-item>
+  <v-list-item prepend-icon="mdi-cash-register" title="Ledger" to="/ledger"></v-list-item>
       </v-list>
     </v-navigation-drawer>
 
