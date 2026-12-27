@@ -44,7 +44,7 @@ definePageMeta({
 })
 
 const login = async () => {
-  await navigateTo("/")
+  await navigateTo("/Dashboard")
 }
 </script>
 
